@@ -118,6 +118,28 @@ export function phonesMatch(a: string, b: string): boolean {
   return na.length >= 6 && na === nb;
 }
 
+const TELUGU_MONTHS = [
+  'జనవరి',
+  'ఫిబ్రవరి',
+  'మార్చి',
+  'ఏప్రిల్',
+  'మే',
+  'జూన్',
+  'జూలై',
+  'ఆగస్టు',
+  'సెప్టెంబర్',
+  'అక్టోబర్',
+  'నవంబర్',
+  'డిసెంబర్',
+];
+
+function formatBillingMonthTelugu(billingMonth: string): string {
+  const clean = billingMonth.length === 10 ? `${billingMonth}T00:00:00` : billingMonth;
+  const d = new Date(clean);
+  if (Number.isNaN(d.getTime())) return billingMonth;
+  return `${TELUGU_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
 export function buildWhatsAppReminderMessage(
   tenantName: string,
   unpaidRecords: RentRecord[],
@@ -127,24 +149,41 @@ export function buildWhatsAppReminderMessage(
     .filter((r) => subtractMoney(r.expected_amount, r.paid_amount) > 0)
     .sort((a, b) => a.billing_month.localeCompare(b.billing_month));
 
-  const lines = sorted.map((r) => {
+  const englishLines = sorted.map((r) => {
     const bal = subtractMoney(r.expected_amount, r.paid_amount);
     return `${formatBillingMonth(r.billing_month)}: ${formatINR(bal)}`;
+  });
+
+  const teluguLines = sorted.map((r) => {
+    const bal = subtractMoney(r.expected_amount, r.paid_amount);
+    return `${formatBillingMonthTelugu(r.billing_month)}: ${formatINR(bal)}`;
   });
 
   const totalOutstanding = sumMoney(
     sorted.map((r) => subtractMoney(r.expected_amount, r.paid_amount))
   );
 
-  const message =
+  const englishPart =
     `Hello ${tenantName},\n\n` +
     `This is a friendly reminder regarding your house rent${houseNumber ? ` (${houseNumber})` : ''}.\n\n` +
     `Pending Rent Details:\n\n` +
-    `${lines.join('\n')}\n\n` +
+    `${englishLines.join('\n')}\n\n` +
     `Total Outstanding: ${formatINR(totalOutstanding)}\n\n` +
     `Kindly clear the outstanding amount at your earliest convenience.\n\n` +
     `You can check your complete payment history through your RentLedger account.\n\n` +
     `Thank you!`;
+
+  const teluguPart =
+    `నమస్కారం ${tenantName} గారు,\n\n` +
+    `ఇది మీ ఇంటి అద్దె${houseNumber ? ` (${houseNumber})` : ''} గురించి మర్యాదపూర్వక గుర్తు చేయుట.\n\n` +
+    `పెండింగ్ అద్దె వివరాలు:\n\n` +
+    `${teluguLines.join('\n')}\n\n` +
+    `మొత్తం బకాయి: ${formatINR(totalOutstanding)}\n\n` +
+    `దయచేసి పెండింగ్ అద్దెను వీలైనంత త్వరగా చెల్లించండి.\n\n` +
+    `మీ పూర్తి చెల్లింపు వివరాలను RentLedger లో చూసుకోవచ్చు.\n\n` +
+    `ధన్యవాదాలు!`;
+
+  const message = `${englishPart}\n\n────────────────────────\n\n${teluguPart}`;
 
   return { message, totalOutstanding };
 }

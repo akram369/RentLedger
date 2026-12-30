@@ -72,11 +72,11 @@ export const WhatsAppRemindersPage: React.FC = () => {
         <div className="flex items-start gap-3">
           <MessageSquare className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
           <div className="text-sm">
-            <div className="font-semibold">Manual WhatsApp Reminders (1-Tap Click-to-Chat)</div>
+            <div className="font-semibold">Manual WhatsApp Reminders (English + తెలుగు)</div>
             <p className="mt-0.5 text-xs leading-relaxed text-emerald-900/80">
               Tap <strong>Send on WhatsApp</strong> next to any renter to open your regular WhatsApp
-              app with the pending months and total ₹ balance already typed in. No WhatsApp Business
-              API account or fees required.
+              app with the pending months and total ₹ balance pre-filled in both English and Telugu.
+              No WhatsApp Business API account or fees required.
             </p>
           </div>
         </div>
